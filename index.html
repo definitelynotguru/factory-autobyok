@@ -580,6 +580,11 @@
         <p class="hint">Base URL and key are enough. Fetch reads <code>/models</code> when the endpoint exposes it.</p>
         <div class="grid">
           <div class="field span">
+            <label for="preset">Provider preset</label>
+            <select id="preset"><option value="">Custom endpoint</option></select>
+            <p class="help" id="presetHelp">Fills the base URL, protocol and env var name. Provider list from <a href="https://github.com/DanielOu1208/droid-external-models" target="_blank" rel="noopener">droid-models</a> by Daniel Ou (MIT).</p>
+          </div>
+          <div class="field span">
             <label for="baseUrl">Base URL</label>
             <input id="baseUrl" type="text" spellcheck="false" placeholder="https://openrouter.ai/api/v1" autocomplete="off" />
             <p class="help">Local hosts like localhost:11434 get /v1 appended if it's missing.</p>
@@ -814,6 +819,65 @@
       "localhost", "127.0.0.1", "0.0.0.0", "[::1]",
       ":11434", ":8000", ":8080", ":5000", ":1234",
     ];
+    /* presets:start */
+    const PRESETS = [
+      {"id":"openrouter","label":"OpenRouter","baseUrl":"https://openrouter.ai/api/v1","protocol":"generic-chat-completion-api","env":"OPENROUTER_API_KEY","keyUrl":"https://openrouter.ai/keys"},
+      {"id":"gmi-cloud","label":"GMI Cloud","baseUrl":"https://api.gmi-serving.com/v1","protocol":"generic-chat-completion-api","env":"GMI_API_KEY","keyUrl":"https://console.gmicloud.ai","toolSchemaIssue":true},
+      {"id":"openai","label":"OpenAI (API key)","baseUrl":"https://api.openai.com/v1","protocol":"openai","env":"OPENAI_API_KEY","keyUrl":"https://platform.openai.com/api-keys"},
+      {"id":"deepseek","label":"DeepSeek","baseUrl":"https://api.deepseek.com","protocol":"generic-chat-completion-api","env":"DEEPSEEK_API_KEY","keyUrl":"https://platform.deepseek.com/api_keys"},
+      {"id":"xai","label":"xAI","baseUrl":"https://api.x.ai/v1","protocol":"generic-chat-completion-api","env":"XAI_API_KEY","keyUrl":"https://console.x.ai/team/default/api-keys"},
+      {"id":"mistral","label":"Mistral","baseUrl":"https://api.mistral.ai/v1","protocol":"generic-chat-completion-api","env":"MISTRAL_API_KEY","keyUrl":"https://console.mistral.ai/api-keys"},
+      {"id":"meta","label":"Meta","baseUrl":"https://api.meta.ai/v1","protocol":"openai","env":"META_API_KEY","keyUrl":"https://dev.meta.ai/docs"},
+      {"id":"moonshot","label":"Moonshot","baseUrl":"https://api.moonshot.ai/v1","protocol":"generic-chat-completion-api","env":"MOONSHOT_API_KEY","keyUrl":"https://platform.moonshot.ai/console/api-keys"},
+      {"id":"moonshot-cn","label":"Moonshot (China)","baseUrl":"https://api.moonshot.cn/v1","protocol":"generic-chat-completion-api","env":"MOONSHOT_CN_API_KEY","keyUrl":"https://platform.moonshot.cn/console/api-keys"},
+      {"id":"kimi-code","label":"Kimi Code","baseUrl":"https://api.kimi.com/coding/v1","protocol":"generic-chat-completion-api","env":"KIMI_API_KEY","keyUrl":"https://www.kimi.com/code"},
+      {"id":"minimax-code","label":"MiniMax Token Plan","baseUrl":"https://api.minimax.io/v1","protocol":"generic-chat-completion-api","env":"MINIMAX_CODE_API_KEY","keyUrl":"https://platform.minimax.io"},
+      {"id":"minimax-code-cn","label":"MiniMax Token Plan (China)","baseUrl":"https://api.minimaxi.com/v1","protocol":"generic-chat-completion-api","env":"MINIMAX_CODE_CN_API_KEY","keyUrl":"https://platform.minimaxi.com"},
+      {"id":"zhipu-coding-plan","label":"Zhipu Coding Plan (China)","baseUrl":"https://open.bigmodel.cn/api/coding/paas/v4","protocol":"generic-chat-completion-api","env":"ZAI_CODING_CN_API_KEY","keyUrl":"https://open.bigmodel.cn/usercenter/apikeys"},
+      {"id":"zhipuai","label":"Zhipu AI (China)","baseUrl":"https://open.bigmodel.cn/api/paas/v4","protocol":"generic-chat-completion-api","env":"ZHIPU_CN_API_KEY","keyUrl":"https://open.bigmodel.cn/usercenter/apikeys"},
+      {"id":"alibaba","label":"Alibaba (DashScope)","baseUrl":"https://dashscope-intl.aliyuncs.com/compatible-mode/v1","protocol":"generic-chat-completion-api","env":"DASHSCOPE_API_KEY","keyUrl":"https://modelstudio.console.alibabacloud.com/"},
+      {"id":"alibaba-cn","label":"Alibaba DashScope (China)","baseUrl":"https://dashscope.aliyuncs.com/compatible-mode/v1","protocol":"generic-chat-completion-api","env":"DASHSCOPE_CN_API_KEY","keyUrl":"https://bailian.console.aliyun.com/"},
+      {"id":"alibaba-coding-plan","label":"Alibaba Coding Plan","baseUrl":"https://coding-intl.dashscope.aliyuncs.com/v1","protocol":"generic-chat-completion-api","env":"ALIBABA_CODING_PLAN_API_KEY","keyUrl":"https://modelstudio.console.alibabacloud.com/"},
+      {"id":"alibaba-coding-plan-cn","label":"Alibaba Coding Plan (China)","baseUrl":"https://coding.dashscope.aliyuncs.com/v1","protocol":"generic-chat-completion-api","env":"ALIBABA_CODING_PLAN_CN_API_KEY","keyUrl":"https://bailian.console.aliyun.com/"},
+      {"id":"alibaba-token-plan","label":"Alibaba Token Plan","baseUrl":"https://token-plan.ap-southeast-1.maas.aliyuncs.com/compatible-mode/v1","protocol":"generic-chat-completion-api","env":"ALIBABA_TOKEN_PLAN_API_KEY","keyUrl":"https://modelstudio.console.alibabacloud.com/"},
+      {"id":"alibaba-token-plan-cn","label":"Alibaba Token Plan (China)","baseUrl":"https://token-plan.maas.qianwenaiapi.com/compatible-mode/v1","protocol":"generic-chat-completion-api","env":"ALIBABA_TOKEN_PLAN_CN_API_KEY","keyUrl":"https://bailian.console.aliyun.com/"},
+      {"id":"xiaomi","label":"Xiaomi MiMo","baseUrl":"https://api.xiaomimimo.com/v1","protocol":"generic-chat-completion-api","env":"XIAOMI_API_KEY","keyUrl":"https://platform.xiaomimimo.com"},
+      {"id":"xiaomi-token-plan-sgp","label":"Xiaomi Token Plan (Singapore)","baseUrl":"https://token-plan-sgp.xiaomimimo.com/v1","protocol":"generic-chat-completion-api","env":"XIAOMI_TOKEN_PLAN_SGP_API_KEY","keyUrl":"https://platform.xiaomimimo.com/console/plan-manage"},
+      {"id":"xiaomi-token-plan-ams","label":"Xiaomi Token Plan (Europe)","baseUrl":"https://token-plan-ams.xiaomimimo.com/v1","protocol":"generic-chat-completion-api","env":"XIAOMI_TOKEN_PLAN_AMS_API_KEY","keyUrl":"https://platform.xiaomimimo.com/console/plan-manage"},
+      {"id":"xiaomi-token-plan-cn","label":"Xiaomi Token Plan (China)","baseUrl":"https://token-plan-cn.xiaomimimo.com/v1","protocol":"generic-chat-completion-api","env":"XIAOMI_TOKEN_PLAN_CN_API_KEY","keyUrl":"https://platform.xiaomimimo.com/console/plan-manage"},
+      {"id":"ant-ling","label":"Ant Ling (Bailing)","baseUrl":"https://api.ant-ling.com/v1","protocol":"generic-chat-completion-api","env":"ANT_LING_API_KEY","keyUrl":"https://developer.ant-ling.com/zh-CN/docs"},
+      {"id":"groq","label":"Groq","baseUrl":"https://api.groq.com/openai/v1","protocol":"generic-chat-completion-api","env":"GROQ_API_KEY","keyUrl":"https://console.groq.com/keys"},
+      {"id":"cerebras","label":"Cerebras","baseUrl":"https://api.cerebras.ai/v1","protocol":"generic-chat-completion-api","env":"CEREBRAS_API_KEY","keyUrl":"https://cloud.cerebras.ai/platform/"},
+      {"id":"sambanova","label":"SambaNova","baseUrl":"https://api.sambanova.ai/v1","protocol":"generic-chat-completion-api","env":"SAMBANOVA_API_KEY","keyUrl":"https://cloud.sambanova.ai/apis"},
+      {"id":"together","label":"Together","baseUrl":"https://api.together.xyz/v1","protocol":"generic-chat-completion-api","env":"TOGETHER_API_KEY","keyUrl":"https://api.together.xyz/settings/api-keys"},
+      {"id":"fireworks","label":"Fireworks","baseUrl":"https://api.fireworks.ai/inference/v1","protocol":"generic-chat-completion-api","env":"FIREWORKS_API_KEY","keyUrl":"https://app.fireworks.ai/settings/users/api-keys"},
+      {"id":"deepinfra","label":"DeepInfra","baseUrl":"https://api.deepinfra.com/v1/openai","protocol":"generic-chat-completion-api","env":"DEEPINFRA_API_KEY","keyUrl":"https://deepinfra.com/dash/api_keys"},
+      {"id":"nebius","label":"Nebius Token Factory","baseUrl":"https://api.tokenfactory.nebius.com/v1","protocol":"generic-chat-completion-api","env":"NEBIUS_API_KEY","keyUrl":"https://tokenfactory.nebius.com/"},
+      {"id":"coreweave","label":"CoreWeave (W&B Inference)","baseUrl":"https://api.inference.wandb.ai/v1","protocol":"generic-chat-completion-api","env":"WANDB_API_KEY","keyUrl":"https://wandb.ai/authorize"},
+      {"id":"nvidia","label":"NVIDIA","baseUrl":"https://integrate.api.nvidia.com/v1","protocol":"generic-chat-completion-api","env":"NVIDIA_API_KEY","keyUrl":"https://org.ngc.nvidia.com/setup/personal-keys"},
+      {"id":"huggingface","label":"Hugging Face","baseUrl":"https://router.huggingface.co/v1","protocol":"generic-chat-completion-api","env":"HUGGINGFACE_HUB_TOKEN","keyUrl":"https://huggingface.co/settings/tokens"},
+      {"id":"vercel","label":"Vercel AI Gateway","baseUrl":"https://ai-gateway.vercel.sh/v1","protocol":"generic-chat-completion-api","env":"AI_GATEWAY_API_KEY","keyUrl":"https://vercel.com/ai-gateway"},
+      {"id":"requesty","label":"Requesty","baseUrl":"https://router.requesty.ai/v1","protocol":"generic-chat-completion-api","env":"REQUESTY_API_KEY","keyUrl":"https://app.requesty.ai/api-keys"},
+      {"id":"aimlapi","label":"AI/ML API","baseUrl":"https://api.aimlapi.com/v1","protocol":"generic-chat-completion-api","env":"AIMLAPI_API_KEY","keyUrl":"https://aimlapi.com/app/keys"},
+      {"id":"nano-gpt","label":"NanoGPT","baseUrl":"https://nano-gpt.com/api/v1","protocol":"generic-chat-completion-api","env":"NANO_GPT_API_KEY","keyUrl":"https://nano-gpt.com/api"},
+      {"id":"poe","label":"Poe","baseUrl":"https://api.poe.com/v1","protocol":"generic-chat-completion-api","env":"POE_API_KEY","keyUrl":"https://poe.com/api_key"},
+      {"id":"chutes","label":"Chutes","baseUrl":"https://llm.chutes.ai/v1","protocol":"generic-chat-completion-api","env":"CHUTES_API_KEY","keyUrl":"https://chutes.ai/app/api"},
+      {"id":"novita","label":"Novita","baseUrl":"https://api.novita.ai/openai/v1","protocol":"generic-chat-completion-api","env":"NOVITA_API_KEY","keyUrl":"https://novita.ai/settings/key-management"},
+      {"id":"venice","label":"Venice","baseUrl":"https://api.venice.ai/api/v1","protocol":"generic-chat-completion-api","env":"VENICE_API_KEY","keyUrl":"https://venice.ai/settings/api"},
+      {"id":"baseten","label":"Baseten","baseUrl":"https://inference.baseten.co/v1","protocol":"generic-chat-completion-api","env":"BASETEN_API_KEY","keyUrl":"https://app.baseten.co/settings/api_keys"},
+      {"id":"synthetic","label":"Synthetic","baseUrl":"https://api.synthetic.new/openai/v1","protocol":"generic-chat-completion-api","env":"SYNTHETIC_API_KEY","keyUrl":"https://dev.synthetic.new/docs/api/overview"},
+      {"id":"siliconflow","label":"SiliconFlow","baseUrl":"https://api.siliconflow.com/v1","protocol":"generic-chat-completion-api","env":"SILICONFLOW_API_KEY","keyUrl":"https://cloud.siliconflow.com/account/ak"},
+      {"id":"siliconflow-cn","label":"SiliconFlow (China)","baseUrl":"https://api.siliconflow.cn/v1","protocol":"generic-chat-completion-api","env":"SILICONFLOW_CN_API_KEY","keyUrl":"https://cloud.siliconflow.cn/account/ak"},
+      {"id":"qianfan","label":"Baidu Qianfan","baseUrl":"https://qianfan.baidubce.com/v2","protocol":"generic-chat-completion-api","env":"QIANFAN_API_KEY","keyUrl":"https://console.bce.baidu.com/qianfan/ais/console/apiKey"},
+      {"id":"sakana","label":"Sakana AI","baseUrl":"https://api.sakana.ai/v1","protocol":"generic-chat-completion-api","env":"SAKANA_API_KEY","keyUrl":"https://console.sakana.ai/models"},
+      {"id":"umans","label":"Umans AI","baseUrl":"https://api.code.umans.ai/v1","protocol":"generic-chat-completion-api","env":"UMANS_API_KEY","keyUrl":"https://app.umans.ai/offers/code/docs/orgs"},
+      {"id":"wafer","label":"Wafer","baseUrl":"https://pass.wafer.ai/v1","protocol":"generic-chat-completion-api","env":"WAFER_API_KEY","keyUrl":"https://docs.wafer.ai/serverless/models"},
+      {"id":"aiand","label":"ai&","baseUrl":"https://api.aiand.com/v1","protocol":"generic-chat-completion-api","env":"AIAND_API_KEY","keyUrl":"https://docs.aiand.com/"},
+      {"id":"zenmux","label":"ZenMux","baseUrl":"https://zenmux.ai/api/v1","protocol":"generic-chat-completion-api","env":"ZENMUX_API_KEY","keyUrl":"https://zenmux.ai/settings/keys"},
+      {"id":"kilo","label":"Kilo","baseUrl":"https://api.kilo.ai/api/gateway","protocol":"generic-chat-completion-api","env":"KILO_API_KEY","keyUrl":"https://app.kilo.ai"},
+    ];
+    /* presets:end */
+
     const EFFORTS = ["", "off", "none", "dynamic", "minimal", "low", "medium", "high", "xhigh", "max"];
 
     const state = {
@@ -1518,6 +1582,27 @@
         $("addManualBtn").click();
       }
     });
+    function applyPreset() {
+      const preset = PRESETS.find((p) => p.id === $("preset").value);
+      const help = $("presetHelp");
+      help.textContent = "";
+      if (!preset) return;
+      $("baseUrl").value = preset.baseUrl;
+      $("nickname").value = preset.label;
+      $("envName").value = preset.env;
+      document.querySelector("input[name=provider][value=" + preset.protocol + "]").checked = true;
+      const link = document.createElement("a");
+      link.href = preset.keyUrl;
+      link.target = "_blank";
+      link.rel = "noopener";
+      link.textContent = "Get a " + preset.label + " key";
+      help.append(link);
+      if (preset.toolSchemaIssue) {
+        help.append(" · droid-models reports this provider rejects the exclusiveMinimum field in Droid's tool schemas, and it works around that with a local helper this page does not have.");
+      }
+    }
+    for (const p of PRESETS) $("preset").add(new Option(p.label, p.id));
+    $("preset").addEventListener("change", applyPreset);
     $("submitBtn").addEventListener("click", onSubmit);
     $("copyBtn").addEventListener("click", onCopy);
     $("downloadBtn").addEventListener("click", onDownload);
